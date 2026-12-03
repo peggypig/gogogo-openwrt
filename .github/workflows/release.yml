@@ -1,0 +1,115 @@
+name: Release OpenWrt packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.slug }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - slug: x86-64
+            target: x86/64
+            sdk: openwrt-sdk-25.12.6-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+          - slug: mediatek-filogic
+            target: mediatek/filogic
+            sdk: openwrt-sdk-25.12.6-mediatek-filogic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+          - slug: mediatek-mt7622
+            target: mediatek/mt7622
+            sdk: openwrt-sdk-25.12.6-mediatek-mt7622_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+          - slug: ramips-mt7621
+            target: ramips/mt7621
+            sdk: openwrt-sdk-25.12.6-ramips-mt7621_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+          - slug: qualcommax-ipq807x
+            target: qualcommax/ipq807x
+            sdk: openwrt-sdk-25.12.6-qualcommax-ipq807x_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+          - slug: ath79-generic
+            target: ath79/generic
+            sdk: openwrt-sdk-25.12.6-ath79-generic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+
+    steps:
+      - name: Check out the feed
+        uses: actions/checkout@v4
+
+      - name: Install SDK build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential clang flex bison g++ gawk gcc-multilib g++-multilib \
+            gettext git libncurses-dev libssl-dev python3 python3-setuptools \
+            rsync unzip zlib1g-dev file wget zstd libelf-dev
+
+      - name: Build APKs
+        run: |
+          ./scripts/build-apk.sh "${{ matrix.target }}" \
+            "https://downloads.openwrt.org/releases/25.12.6/targets/${{ matrix.target }}/${{ matrix.sdk }}" \
+            "dist/${{ matrix.slug }}"
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-${{ matrix.slug }}
+          path: dist/${{ matrix.slug }}
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download APK artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: apk-*
+
+      - name: Create release bundles
+        run: |
+          set -eu
+          mkdir -p release
+          for dir in dist/apk-*; do
+            [ -d "$dir" ] || continue
+            slug=${dir#dist/apk-}
+            cat > "$dir/README.txt" <<EOF
+          gogogo OpenWrt 25.12.6 packages
+
+          Release: ${GITHUB_REF_NAME}
+          Target:  ${slug}
+
+          Install on the router:
+            scp *.apk root@router:/tmp/
+            ssh root@router
+            apk add --allow-untrusted /tmp/gogogo-*.apk /tmp/luci-app-gogogo-*.apk
+            apk add --allow-untrusted /tmp/luci-i18n-gogogo-*.apk   # optional Chinese UI
+
+          The directory also contains packages.adb, so it can be copied to a
+          web server and used as a small APK feed.
+          EOF
+            tar -C "$dir" -czf "release/gogogo-openwrt-25.12.6-${slug}-${GITHUB_REF_NAME}.tar.gz" .
+          done
+          (cd release && sha256sum ./*.tar.gz > checksums.txt)
+          cat release/checksums.txt
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          assets=(release/*.tar.gz release/checksums.txt)
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
+              --title "$GITHUB_REF_NAME" --generate-notes
+          fi

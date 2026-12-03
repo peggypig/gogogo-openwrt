@@ -51,7 +51,7 @@ make package/feeds/gogogo/gogogo/compile V=s
 make package/feeds/gogogo/luci-app-gogogo/compile V=s
 ```
 
-产物位于 `bin/packages/<arch>/gogogo/` 和 `bin/packages/<arch>/luci/`。其中 APK 文件可直接复制到路由器安装：
+产物位于 `bin/packages/<arch>/gogogo/`（LuCI 包和翻译包同样来自 `gogogo` feed，因此也在该目录）。其中 APK 文件可直接复制到路由器安装：
 
 ```sh
 apk add --allow-untrusted /tmp/gogogo-*.apk /tmp/luci-app-gogogo-*.apk
@@ -60,6 +60,8 @@ apk add --allow-untrusted /tmp/luci-i18n-gogogo-zh-cn-*.apk
 ```
 
 如果自建 APK feed，可将产物和 `packages.adb` 放到 HTTP 服务目录，再在路由器上配置仓库地址。签名相关配置沿用 OpenWrt 的 APK 签名机制。
+
+仓库提供的 `scripts/build-apk.sh` 会自动下载 SDK、编译并把三个 APK 和 `packages.adb` 一起整理到平铺的 `dist/<target>/` 目录，可直接作为本地 APK feed 使用。SDK 会解压到 `$RUNNER_TEMP`（或 `$TMPDIR`）而不是仓库目录，避免 OpenWrt feed 扫描器递归进入 SDK 自带的 `feeds/`。
 
 ### 使用本地源码构建
 
@@ -80,9 +82,33 @@ make package/feeds/gogogo/gogogo/compile V=s \
 
 `golang-build.sh` 只复制 `.go`、`go.mod`、`go.sum` 和 `testdata`，不复制 `vendor/`。如果项目以后引入 vendoring，需要在 `gogogo/Makefile` 中增加 `GO_PKG_INSTALL_EXTRA:=vendor`。
 
-### GitHub Actions 构建
+### GitHub Actions 构建与发布
 
-仓库自带的 `.github/workflows/build.yml` 会在 push、pull request 或手动触发时下载 OpenWrt 25.12.6 x86/64 SDK，编译 `gogogo`、`luci-app-gogogo` 和 `luci-i18n-gogogo-zh-cn`，并把 APK 上传为构建产物。日志中会显示 `GOGOGO_SOURCE_VERSION` 指向的源码 commit；发布前请确认该 commit 已推送。
+`.github/workflows/build.yml` 会在 push、pull request 或手动触发时下载 OpenWrt 25.12.6 x86/64 SDK，编译 `gogogo`、`luci-app-gogogo` 和 `luci-i18n-gogogo-zh-cn`，并把 APK 上传为构建产物。日志中会显示 `GOGOGO_SOURCE_VERSION` 指向的源码 commit；发布前请确认该 commit 已推送。
+
+推送 `v*` 标签会触发 `.github/workflows/release.yml`，并行构建以下目标：
+
+- `x86/64`
+- `mediatek/filogic`
+- `mediatek/mt7622`
+- `ramips/mt7621`
+- `qualcommax/ipq807x`
+- `ath79/generic`
+
+每个目标生成一个 `gogogo-openwrt-25.12.6-<target>-<tag>.tar.gz`，其中包含三个 APK、`packages.adb` 和安装说明；同时发布 `checksums.txt`。例如：
+
+```bash
+git tag v0.1.0-r1
+git push origin v0.1.0-r1
+```
+
+需要其他路由器架构时，在 `release.yml` 的 `matrix.include` 中增加对应 target 和 SDK 文件名即可。本地也可以复用同一个脚本：
+
+```bash
+./scripts/build-apk.sh x86/64 \
+  https://downloads.openwrt.org/releases/25.12.6/targets/x86/64/openwrt-sdk-25.12.6-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst \
+  dist/x86-64
+```
 
 ## 路由器配置
 
