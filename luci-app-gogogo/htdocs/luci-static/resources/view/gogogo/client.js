@@ -7,7 +7,7 @@ return view.extend({
 		let m, s, o;
 
 		m = new form.Map('gogogo', _('gogogo Client'),
-			_('Connect outbound to a relay, expose selected local services, and forward remote services to local ports. Set the role to Client on the General Settings page.'));
+			_('Connect outbound to a relay, expose selected local services, and forward remote services to local ports. Enable the client role on the General Settings page. It can run alongside a local relay when the role is Both.'));
 
 		s = m.section(form.NamedSection, 'client', 'client', _('Client settings'));
 		s.addremove = false;

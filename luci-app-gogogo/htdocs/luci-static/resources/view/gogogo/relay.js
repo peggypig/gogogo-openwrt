@@ -7,7 +7,7 @@ return view.extend({
 		let m, s, o;
 
 		m = new form.Map('gogogo', _('gogogo Relay'),
-			_('Accept authenticated client connections, expose their declared services, and publish a read-only status snapshot to the LuCI overview page. Set the role to Relay on the General Settings page.'));
+			_('Accept authenticated client connections, expose their declared services, and publish a read-only status snapshot to the LuCI overview page. Enable the relay role on the General Settings page. It can run alongside a local client when the role is Both.'));
 
 		s = m.section(form.NamedSection, 'relay', 'relay', _('Relay settings'));
 		s.addremove = false;

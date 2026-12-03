@@ -100,8 +100,8 @@ make package/feeds/gogogo/gogogo/compile V=s \
 每个目标生成一个 `gogogo-openwrt-25.12.6-<target>-<tag>.tar.gz`，其中包含三个 APK、`packages.adb` 和安装说明；同时发布 `checksums.txt`。例如：
 
 ```bash
-git tag v0.1.1
-git push origin v0.1.1
+git tag v0.1.1-r2
+git push origin v0.1.1-r2
 ```
 
 需要其他路由器架构时，在 `release.yml` 的 `matrix.include` 中增加对应 target 和 SDK 文件名即可。本地也可以复用同一个脚本：
@@ -112,14 +112,29 @@ git push origin v0.1.1
   dist/x86-64
 ```
 
+## 测试
+
+不连接路由器也可以校验 init 逻辑、LuCI 视图语法和中文翻译：
+
+```sh
+sh -n gogogo/files/gogogo.init
+sh tests/init_test.sh
+for file in luci-app-gogogo/htdocs/luci-static/resources/view/gogogo/*.js; do
+  node --check "$file"
+done
+msgfmt -c -o /dev/null luci-app-gogogo/po/zh_Hans/gogogo.po
+```
+
+`tests/init_test.sh` 用 stub 替代 procd 和 UCI，覆盖 `client`、`relay`、`both`、总开关关闭、单个角色配置无效以及状态文件清理等场景。GitHub Actions 的构建和发布流程也会执行这些检查。
+
 ## 路由器配置
 
-安装后服务默认不启动。先在 LuCI 的 **Services → gogogo → General Settings** 选择角色并勾选 **Enable**，再填写对应的 relay 或 client 页面。
+安装后服务默认不启动。先在 LuCI 的 **Services → gogogo → General Settings** 选择角色并勾选 **Enable**，再填写对应的设置页。角色可选 **Client**、**Relay** 或 **Both**；选择 **Both** 时需要同时填写客户端和中继两个设置页。
 
-UCI 配置文件为 `/etc/config/gogogo`，一个路由器只运行一种角色：
+UCI 配置文件为 `/etc/config/gogogo`：
 
 - `main.enabled`：是否启动。默认 `0`。
-- `main.role`：`client` 或 `relay`。
+- `main.role`：`client`、`relay` 或 `both`。`both` 会在同一个 procd 服务下同时启动 relay 和 client 两个实例。
 - `relay.*`：监听地址、证书、客户端 CA、直连、限制、日志。
 - `client.*`：relay 地址、客户端名称、证书、`expose`、`forward`、访问控制、日志。
 
@@ -139,6 +154,30 @@ uci commit gogogo
 
 私钥必须只允许 root 读取（`0600`），gogogo 启动时会拒绝权限过宽的文件。可以用 LuCI 提示页中的 `gogogo pki` 命令在离线机器上签发证书。
 
+### 同一路由器同时运行 relay 和 client
+
+把 `main.role` 设为 `both` 后，init 脚本会在同一个 `gogogo` 服务里启动两个 procd 实例：
+
+```text
+gogogo server ...   → 实例 relay
+gogogo client ...   → 实例 client
+```
+
+两个实例独立校验、独立重启。其中一个角色的配置不完整或证书不可读时，另一个角色仍会继续运行。确认实例状态：
+
+```sh
+ubus call service list '{"name":"gogogo"}'
+```
+
+同时运行两种角色时需要注意：
+
+- relay 和 client 使用各自的证书目录 `/etc/gogogo/relay/` 和 `/etc/gogogo/client/`，需要分别签发证书；两者可以共用同一个离线 CA。
+- 本机客户端连接本机 relay 时，把 **Relay address** 设为 `127.0.0.1:7000`，并把 **Relay TLS name** 设为中继证书中存在的名称，例如 `relay.example.com`。不要依赖 `127.0.0.1` 去匹配证书中的 DNS 名称。
+- 如果 relay 的 **Allowed clients** 非空，要把本机客户端名称加入列表，否则本机客户端会被中继拒绝。
+- 直连候选会拒绝 loopback 地址，因此与 relay 同机的客户端可能无法建立直连并自动回退到 relay。客户端 **Direct listen address** 保持默认 `:0`，避免占用 relay 的 UDP 观测器端口（默认 7000）。
+- 防火墙要求不变：relay 仍需放行入站 TCP/UDP 7000；本机客户端通过回环地址访问 relay，不需要额外规则。
+- 两个进程的日志都使用 `gogogo` 标签，procd 会在标签中附带 PID；可以在 Logs 页面结合 PID 区分。
+
 ## relay 状态文件
 
 relay 启动时由 init 脚本传入：
@@ -149,9 +188,9 @@ relay 启动时由 init 脚本传入：
 
 该文件只由 relay 写入，供 LuCI 读取，不开放网络端口。目录权限 `0700`，文件权限 `0600`，写入采用临时文件加原子重命名。`/var/run` 在 OpenWrt 上位于 tmpfs，不会磨损 flash。
 
-状态写入是事件驱动的：启动快照、客户端注册/断开、流数变化（最多每秒合并一次）。`updated_at` 表示最后一次写入时间，不是心跳。正常停止或切换到客户端角色时，init 脚本会删除该文件；异常退出后，LuCI 会把 PID 与 procd 中运行的进程比对，并把不匹配的快照标记为过期。
+状态写入是事件驱动的：启动快照、客户端注册/断开、流数变化（最多每秒合并一次）。`updated_at` 表示最后一次写入时间，不是心跳。正常停止、切换到仅客户端角色，或 relay 角色未启用/启动失败时，init 脚本会删除该文件；`both` 模式下由 relay 实例写入。异常退出后，LuCI 会把 PID 与 procd 中运行的 relay 进程比对，并把不匹配的快照标记为过期。
 
-LuCI 概览页在 relay 角色下显示在线客户端、远端地址、证书序列号、连接时间、relay 流数和已暴露服务；客户端角色下显示本机配置的 expose/forward 列表。客户端不写状态文件，因此客户端连接状态和 relay 侧的流数只在 relay 上可见。
+LuCI 概览页在 relay 或 both 角色下显示 relay 状态、在线客户端、远端地址、证书序列号、连接时间、relay 流数和已暴露服务；在 client 或 both 角色下显示客户端实例状态以及本机配置的 expose/forward 列表。客户端不写状态文件，因此客户端连接状态和 relay 侧的流数只在 relay 上可见。`both` 模式下，本机客户端也会作为普通客户端出现在 relay 的在线客户端列表中。
 
 ## 日志
 

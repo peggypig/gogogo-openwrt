@@ -7,7 +7,7 @@ return view.extend({
 		let m, s, o;
 
 		m = new form.Map('gogogo', _('gogogo'),
-			_('One router runs either a relay or a client. Configure the role here, then fill in the matching settings page.'));
+			_('Run a relay, a client, or both on this router. Configure the role here, then fill in the matching settings page or pages.'));
 
 		s = m.section(form.NamedSection, 'main', 'gogogo', _('Service'));
 		s.addremove = false;
@@ -20,9 +20,10 @@ return view.extend({
 		o = s.option(form.ListValue, 'role', _('Role'));
 		o.value('client', _('Client'));
 		o.value('relay', _('Relay'));
+		o.value('both', _('Both'));
 		o.default = 'client';
 		o.rmempty = false;
-		o.description = _('Switching roles restarts the service and uses only the matching settings section.');
+		o.description = _('Both runs a relay and a client process on this router. Each role uses its own settings section and certificate directory. Switching roles restarts the service.');
 
 		return m.render();
 	}

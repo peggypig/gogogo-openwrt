@@ -6,7 +6,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gogogo
 PKG_VERSION:=0.1.1
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 # Override these for a development build, for example:
 #   make package/feeds/gogogo/gogogo/compile GOGOGO_SOURCE_URL=file:///path/to/gogogo

@@ -18,18 +18,23 @@ const callServiceList = rpc.declare({
 
 function getServiceInfo() {
 	return L.resolveDefault(callServiceList('gogogo'), {}).then(function(res) {
-		const instances = (res.gogogo && res.gogogo.instances) || {};
-		const running = [];
+		const raw = (res.gogogo && res.gogogo.instances) || {};
+		const instances = {};
+		let running = 0;
 
-		Object.keys(instances).forEach(function(name) {
-			const inst = instances[name];
-			if (inst && inst.running)
-				running.push({ name: name, pid: inst.pid });
+		Object.keys(raw).forEach(function(name) {
+			const inst = raw[name] || {};
+			instances[name] = {
+				running: !!inst.running,
+				pid: inst.pid != null ? inst.pid : null
+			};
+			if (instances[name].running)
+				running++;
 		});
 
 		return {
-			running: running.length > 0,
-			instances: running
+			running: running > 0,
+			instances: instances
 		};
 	});
 }
@@ -77,13 +82,49 @@ function renderBadge(running) {
 	}, running ? _('Running') : _('Stopped'));
 }
 
-function renderInstances(service) {
-	if (!service.instances.length)
-		return E('span', {}, '-');
+function renderInstances(service, names) {
+	return E('span', {}, names.map(function(name) {
+		const inst = service.instances[name];
 
-	return E('span', {}, service.instances.map(function(inst) {
-		return '%s (PID %s)'.format(inst.name, inst.pid);
+		if (!inst || !inst.running)
+			return '%s (%s)'.format(name, _('Stopped'));
+
+		return '%s (PID %s)'.format(name, inst.pid != null ? inst.pid : '-');
 	}).join(', '));
+}
+
+function renderStateBadge(service, names) {
+	let running = 0;
+
+	names.forEach(function(name) {
+		const inst = service.instances[name];
+		if (inst && inst.running)
+			running++;
+	});
+
+	if (running === names.length)
+		return renderBadge(true);
+
+	if (running > 0)
+		return E('strong', { style: 'color:orange' }, _('Partially running'));
+
+	return renderBadge(false);
+}
+
+function roleLabel(role) {
+	if (role === 'relay')
+		return _('Relay');
+
+	if (role === 'both')
+		return _('Both');
+
+	return _('Client');
+}
+
+function configuredRole() {
+	const role = uci.get('gogogo', 'main', 'role') || 'client';
+
+	return (role === 'relay' || role === 'both') ? role : 'client';
 }
 
 function renderInfoRow(label, value) {
@@ -125,9 +166,9 @@ function renderClients(clients) {
 	].concat(rows));
 }
 
-function renderRelayStatus(status, service) {
+function renderRelayStatus(status, relay) {
 	const parts = [];
-	const runningPid = service.instances.length ? service.instances[0].pid : null;
+	const runningPid = relay && relay.running ? relay.pid : null;
 	const stale = status && !status.error && runningPid != null && status.pid != null &&
 		String(status.pid) !== String(runningPid);
 
@@ -157,8 +198,8 @@ function renderRelayStatus(status, service) {
 
 	parts.push(info);
 
-	if (!service.running) {
-		parts.push(E('p', { style: 'color:red' }, _('The service is not running. The snapshot below may be left over from a previous run.')));
+	if (!relay || !relay.running) {
+		parts.push(E('p', { style: 'color:red' }, _('The relay is not running. The snapshot below may be left over from a previous run.')));
 	}
 	else if (stale) {
 		parts.push(E('p', { style: 'color:red' }, _('This snapshot was written by PID %s, but the running relay is PID %s. It is stale.').format(status.pid, runningPid)));
@@ -171,15 +212,19 @@ function renderRelayStatus(status, service) {
 	return parts;
 }
 
-function renderClientConfig() {
+function renderClientConfig(service) {
 	const exposes = getList('expose');
 	const forwards = getList('forward');
+	const client = service.instances.client;
 
 	const parts = [
-		E('h3', {}, _('Client status')),
-		E('p', {}, _('The client does not write a status file. Connection state and relay-side stream counts are only visible on the relay.'))
+		E('h3', {}, _('Client status'))
 	];
 
+	if (!client || !client.running)
+		parts.push(E('p', { style: 'color:red' }, _('The client is not running. Check its configuration and the logs.')));
+
+	parts.push(E('p', {}, _('The client does not write a status file. Connection state and relay-side stream counts are only visible on the relay.')));
 	parts.push(E('h3', {}, _('Configured exposed services')));
 	if (exposes.length) {
 		parts.push(E('ul', {}, exposes.map(function(item) {
@@ -206,20 +251,23 @@ function renderClientConfig() {
 }
 
 function renderStatusView(role, status, service) {
-	const header = E('h3', {}, _('Service'));
-	const summary = E('table', { class: 'table' }, [
-		renderInfoRow(_('Role'), role === 'relay' ? _('Relay') : _('Client')),
-		renderInfoRow(_('State'), renderBadge(service.running)),
-		renderInfoRow(_('Instances'), renderInstances(service))
-	]);
+	const names = role === 'both' ? [ 'relay', 'client' ] : [ role ];
+	const parts = [
+		E('h3', {}, _('Service')),
+		E('table', { class: 'table' }, [
+			renderInfoRow(_('Role'), roleLabel(role)),
+			renderInfoRow(_('State'), renderStateBadge(service, names)),
+			renderInfoRow(_('Instances'), renderInstances(service, names))
+		])
+	];
 
-	let body;
-	if (role === 'relay')
-		body = renderRelayStatus(status, service);
-	else
-		body = renderClientConfig();
+	if (role === 'relay' || role === 'both')
+		parts.push(E('div', {}, renderRelayStatus(status, service.instances.relay)));
 
-	return [ header, summary, E('div', {}, body) ];
+	if (role === 'client' || role === 'both')
+		parts.push(E('div', {}, renderClientConfig(service)));
+
+	return parts;
 }
 
 return view.extend({
@@ -234,7 +282,7 @@ return view.extend({
 	render: function(data) {
 		const container = E('div', { id: 'gogogo-overview' });
 
-		const role = uci.get('gogogo', 'main', 'role') || 'client';
+		const role = configuredRole();
 		container.replaceChildren.apply(container, renderStatusView(role, data[1], data[2]));
 
 		function refresh() {
@@ -244,9 +292,8 @@ return view.extend({
 			}
 
 			return Promise.all([ readStatus(), getServiceInfo() ]).then(function(result) {
-				const currentRole = uci.get('gogogo', 'main', 'role') || 'client';
 				container.replaceChildren.apply(container,
-					renderStatusView(currentRole, result[0], result[1]));
+					renderStatusView(configuredRole(), result[0], result[1]));
 			});
 		}
 

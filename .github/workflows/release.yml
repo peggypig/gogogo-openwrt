@@ -9,8 +9,31 @@ permissions:
   contents: write
 
 jobs:
+  validate:
+    name: Validate scripts and LuCI views
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the feed
+        uses: actions/checkout@v4
+
+      - name: Install validation dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gettext
+
+      - name: Validate init script, LuCI views and translations
+        run: |
+          sh -n gogogo/files/gogogo.init
+          sh tests/init_test.sh
+          for file in luci-app-gogogo/htdocs/luci-static/resources/view/gogogo/*.js; do
+            node --check "$file"
+          done
+          msgfmt -c -o /dev/null luci-app-gogogo/po/zh_Hans/gogogo.po
+
   build:
     name: Build ${{ matrix.slug }}
+    needs: validate
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

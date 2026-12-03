@@ -146,10 +146,6 @@ start_client() {
 		fi
 	done
 
-	# A client never writes a relay status file; drop any snapshot left by a
-	# previous relay role so LuCI does not display stale client-facing data.
-	remove_status_file
-
 	procd_open_instance client
 	procd_set_param command "$PROG" client
 	append_arg --server "$server"
@@ -178,7 +174,7 @@ start_client() {
 }
 
 start_service() {
-	local enabled role
+	local enabled role started=0
 
 	config_load gogogo
 	config_get_bool enabled main enabled 0
@@ -190,16 +186,43 @@ start_service() {
 	config_get role main role 'client'
 	case "$role" in
 		relay)
-			start_relay
+			if start_relay; then
+				started=1
+			else
+				remove_status_file
+			fi
 			;;
 		client)
-			start_client
+			# A client never writes a relay status file; drop any snapshot
+			# left by a previous relay role so LuCI does not show stale data.
+			remove_status_file
+			if start_client; then
+				started=1
+			fi
+			;;
+		both)
+			# Each role is validated independently. A broken relay or client
+			# section must not prevent the other role from running.
+			if start_relay; then
+				started=1
+			else
+				remove_status_file
+			fi
+			if start_client; then
+				started=1
+			fi
 			;;
 		*)
 			log "invalid gogogo role: $role"
 			return 1
 			;;
 	esac
+
+	if [ "$started" != 1 ]; then
+		log "no gogogo role could be started"
+		return 1
+	fi
+	return 0
 }
 
 service_stopped() {

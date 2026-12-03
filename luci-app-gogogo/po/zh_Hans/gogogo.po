@@ -12,8 +12,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "Accept authenticated client connections, expose their declared services, and publish a read-only status snapshot to the LuCI overview page. Set the role to Relay on the General Settings page."
-msgstr "接受经过认证的客户端连接，暴露它们声明的服务，并将只读状态快照发布到 LuCI 概览页。请在常规设置页将角色设置为中继。"
+msgid "Accept authenticated client connections, expose their declared services, and publish a read-only status snapshot to the LuCI overview page. Enable the relay role on the General Settings page. It can run alongside a local client when the role is Both."
+msgstr "接受经过认证的客户端连接，暴露它们声明的服务，并将只读状态快照发布到 LuCI 概览页。请在常规设置页启用中继角色。角色设置为“两者”时，它可以与本机客户端同时运行。"
 
 msgid "Access control"
 msgstr "访问控制"
@@ -90,8 +90,8 @@ msgstr "已配置的暴露服务"
 msgid "Configured local forwards"
 msgstr "已配置的本地转发"
 
-msgid "Connect outbound to a relay, expose selected local services, and forward remote services to local ports. Set the role to Client on the General Settings page."
-msgstr "通过出站连接接入中继，暴露选定的本地服务，并将远程服务转发到本地端口。请在常规设置页将角色设置为客户端。"
+msgid "Connect outbound to a relay, expose selected local services, and forward remote services to local ports. Enable the client role on the General Settings page. It can run alongside a local relay when the role is Both."
+msgstr "通过出站连接接入中继，暴露选定的本地服务，并将远程服务转发到本地端口。请在常规设置页启用客户端角色。角色设置为“两者”时，它可以与本机中继同时运行。"
 
 msgid "Connect timeout"
 msgstr "连接超时"
@@ -228,8 +228,8 @@ msgstr "关闭"
 msgid "One forward per entry in listen=target/service form. The target is the client that exposes the service."
 msgstr "每个条目一个转发，格式为 listen=target/service。target 是暴露该服务的客户端。"
 
-msgid "One router runs either a relay or a client. Configure the role here, then fill in the matching settings page."
-msgstr "一台路由器运行中继或客户端中的一种角色。请在此配置角色，然后填写对应的设置页。"
+msgid "Run a relay, a client, or both on this router. Configure the role here, then fill in the matching settings page or pages."
+msgstr "在这台路由器上运行中继、客户端或两者。请在此配置角色，然后填写对应的一个或多个设置页。"
 
 msgid "One service per entry in name=host:port form. Only these services can be reached through the relay. Payloads are end-to-end encrypted, but service names, target clients and traffic sizes are visible to the relay."
 msgstr "每个条目一个服务，格式为 name=host:port。只有这些服务可以经由中继访问。业务数据经端到端加密，但服务名、目标客户端和流量大小对中继可见。"
@@ -324,8 +324,8 @@ msgstr "已停止"
 msgid "Streams"
 msgstr "流数"
 
-msgid "Switching roles restarts the service and uses only the matching settings section."
-msgstr "切换角色会重启服务，并且只使用对应角色的设置段。"
+msgid "Both runs a relay and a client process on this router. Each role uses its own settings section and certificate directory. Switching roles restarts the service."
+msgstr "“两者”会在此路由器上同时运行一个中继进程和一个客户端进程。每个角色使用各自的设置段和证书目录。切换角色会重启服务。"
 
 msgid "TCP address for client connections, for example :7000 or 0.0.0.0:7000."
 msgstr "客户端连接使用的 TCP 地址，例如 :7000 或 0.0.0.0:7000。"
@@ -339,11 +339,11 @@ msgstr "客户端不写入状态文件。连接状态和中继侧的流数只能
 msgid "The gogogo service was restarted."
 msgstr "gogogo 服务已重启。"
 
-msgid "The relay writes /var/run/gogogo/status.json for LuCI. It is root-owned, mode 0600, written atomically, and is not a network service. /var/run is on tmpfs, so updates do not wear flash. The file is removed when the service stops normally; after a crash, LuCI compares its PID with the running process and marks mismatched snapshots as stale."
-msgstr "中继为 LuCI 写入 /var/run/gogogo/status.json。该文件属主为 root，权限为 0600，采用原子写入，并且不是网络服务。/var/run 位于 tmpfs，因此更新不会磨损闪存。服务正常停止时会删除该文件；崩溃后，LuCI 会将文件中的 PID 与运行进程比较，并将不匹配的快照标记为过期。"
+msgid "The relay writes /var/run/gogogo/status.json for LuCI. It is root-owned, mode 0600, written atomically, and is not a network service. /var/run is on tmpfs, so updates do not wear flash. The file is removed when the service stops normally or when the relay role is not running; after a crash, LuCI compares its PID with the running relay process and marks mismatched snapshots as stale."
+msgstr "中继为 LuCI 写入 /var/run/gogogo/status.json。该文件属主为 root，权限为 0600，采用原子写入，并且不是网络服务。/var/run 位于 tmpfs，因此更新不会磨损闪存。服务正常停止或中继角色未运行时，该文件会被删除；崩溃后，LuCI 会将文件中的 PID 与正在运行的中继进程比较，并将不匹配的快照标记为过期。"
 
-msgid "The service is not running. The snapshot below may be left over from a previous run."
-msgstr "服务未运行。下面的快照可能是上次运行遗留的。"
+msgid "The relay is not running. The snapshot below may be left over from a previous run."
+msgstr "中继未运行。下面的快照可能是上次运行遗留的。"
 
 msgid "The snapshot time is the last time the relay wrote the file; it is not a heartbeat."
 msgstr "快照时间是中继最后一次写入文件的时间，并非心跳。"
@@ -404,3 +404,30 @@ msgstr "gogogo 概览"
 
 msgid "gogogo Relay"
 msgstr "gogogo 中继"
+
+msgid "Both"
+msgstr "两者"
+
+msgid "Issue a separate certificate for each process. The relay certificate CN and SAN must match the relay name; the client certificate CN must match Client name."
+msgstr "为每个进程分别签发证书。中继证书的 CN 和 SAN 必须与中继名称一致；客户端证书的 CN 必须与客户端名称一致。"
+
+msgid "Partially running"
+msgstr "部分运行"
+
+msgid "Running both roles"
+msgstr "同时运行两种角色"
+
+msgid "Set Role to Both on General Settings. The relay and client run as separate procd processes under the same gogogo service, each with its own settings section and certificate directory."
+msgstr "在常规设置中将角色设为“两者”。中继和客户端作为同一个 gogogo 服务下的两个独立 procd 实例运行，各自使用独立的设置段和证书目录。"
+
+msgid "The client is not running. Check its configuration and the logs."
+msgstr "客户端未运行。请检查其配置和日志。"
+
+msgid "To connect the local client to the local relay, use 127.0.0.1:7000 as Relay address and set Relay TLS name to a name present in the relay certificate, for example relay.example.com."
+msgstr "要让本机客户端连接本机中继，请将“中继地址”设为 127.0.0.1:7000，并将“中继 TLS 名称”设为中继证书中存在的名称，例如 relay.example.com。"
+
+msgid "If Relay Allowed clients is set, include the local client name in that list."
+msgstr "如果中继的“允许的客户端”已设置，请在该列表中加入本机客户端名称。"
+
+msgid "Direct connections may fall back to the relay for the co-located client because loopback candidates are rejected. Keep Direct listen address at :0 so it does not collide with the relay UDP observer port."
+msgstr "对于与中继同机的客户端，由于 loopback 候选会被拒绝，直连可能回退到中继。请保持“直连监听地址”为 :0，以免与中继的 UDP 观测器端口冲突。"
