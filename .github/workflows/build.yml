@@ -2,6 +2,8 @@ name: Build OpenWrt 25.12.6 packages
 
 on:
   push:
+    branches:
+      - '**'
     tags-ignore:
       - 'v*'
   pull_request:
