@@ -66,7 +66,7 @@ return view.extend({
 		o.rmempty = false;
 
 		o = s.taboption('expose', form.DynamicList, 'expose', _('Exposed services'),
-			_('One service per entry in name=host:port form. Only these services can be reached through the relay, and the service name is only visible inside the end-to-end TLS session.'));
+			_('One service per entry in name=host:port form. Only these services can be reached through the relay. Payloads are end-to-end encrypted, but service names, target clients and traffic sizes are visible to the relay.'));
 		o.placeholder = 'web=192.168.1.50:8080';
 
 		o = s.taboption('expose', form.DynamicList, 'expose_mode', _('Expose modes'),
@@ -82,7 +82,7 @@ return view.extend({
 		o.placeholder = '127.0.0.1:8080=office/openwrt';
 
 		o = s.taboption('access', form.DynamicList, 'allow_client', _('Allowed clients'),
-			_('If set, only these client names may access services exposed by this client.'));
+			_('If set, only these client names may access services exposed by this client. Empty allows every client signed by the same CA.'));
 		o.placeholder = 'b';
 
 		o = s.taboption('access', form.DynamicList, 'revoked_serial', _('Revoked serials'),

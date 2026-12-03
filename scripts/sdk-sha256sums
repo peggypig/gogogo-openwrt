@@ -1,0 +1,12 @@
+# SHA-256 checksums for the OpenWrt 25.12.6 x86_64 SDK archives used by
+# build-apk.sh and the release workflow.
+#
+# Source: https://downloads.openwrt.org/releases/25.12.6/targets/<target>/sha256sums
+# Add a line for any new target, or set GOGOGO_SDK_SHA256 for a one-off build.
+
+1864152619092e781fa36a401960c8e9ae42d6a364c44ee5f0b197ca5f3c0fcc  openwrt-sdk-25.12.6-x86-64_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+1c04ac47bdfc361d6aab299eb520d570e368013dedcb8d29cf39dc7168ae642e  openwrt-sdk-25.12.6-mediatek-filogic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+1b8dd1f1a8de9820fc6ed859cb1032904afcc8d1e25f5e4ed85fc41ed755e021  openwrt-sdk-25.12.6-mediatek-mt7622_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+e4e3f25962ddf3ed55207fed456ecd1d6e55f3482c976b3183a640df6ef0adf0  openwrt-sdk-25.12.6-ramips-mt7621_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+4ce05fafa54286032e3e2de80806256965812507b6abdf7c7e7a615bdf5dc94f  openwrt-sdk-25.12.6-qualcommax-ipq807x_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+941c19d4787944e569bc0ca7fb4b6d0f4387ba24d188900bf0ffb6787fee31c6  openwrt-sdk-25.12.6-ath79-generic_gcc-14.3.0_musl.Linux-x86_64.tar.zst

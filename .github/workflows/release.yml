@@ -87,10 +87,14 @@ jobs:
           Target:  ${slug}
 
           Install on the router:
+            sha256sum -c sha256sums
             scp *.apk root@router:/tmp/
             ssh root@router
             apk add --allow-untrusted /tmp/gogogo-*.apk /tmp/luci-app-gogogo-*.apk
             apk add --allow-untrusted /tmp/luci-i18n-gogogo-*.apk   # optional Chinese UI
+
+          Packages are unsigned and install with --allow-untrusted; only use
+          files downloaded from this release.
 
           The directory also contains packages.adb, so it can be copied to a
           web server and used as a small APK feed.

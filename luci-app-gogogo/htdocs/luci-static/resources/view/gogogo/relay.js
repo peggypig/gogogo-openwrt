@@ -59,7 +59,7 @@ return view.extend({
 		o.placeholder = '10s';
 
 		o = s.taboption('access', form.DynamicList, 'allowed_client', _('Allowed clients'),
-			_('If set, only these client names may register.'));
+			_('If set, only these client names may register. Empty allows every client signed by the same CA.'));
 		o.placeholder = 'a';
 
 		o = s.taboption('access', form.DynamicList, 'revoked_serial', _('Revoked serials'),

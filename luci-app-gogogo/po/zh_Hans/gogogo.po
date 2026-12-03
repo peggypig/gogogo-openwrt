@@ -147,11 +147,11 @@ msgstr "握手超时"
 msgid "If UDP is blocked or NAT traversal fails, direct connections silently fall back to the relay. No rule changes are required for that fallback."
 msgstr "如果 UDP 被阻止或 NAT 穿透失败，直连会静默回退到中继。该回退不需要修改任何规则。"
 
-msgid "If set, only these client names may access services exposed by this client."
-msgstr "如果设置，只有这些客户端名称可以访问此客户端暴露的服务。"
+msgid "If set, only these client names may access services exposed by this client. Empty allows every client signed by the same CA."
+msgstr "如果设置，只有这些客户端名称可以访问此客户端暴露的服务。留空表示允许同一 CA 签发的所有客户端。"
 
-msgid "If set, only these client names may register."
-msgstr "如果设置，只有这些客户端名称可以注册。"
+msgid "If set, only these client names may register. Empty allows every client signed by the same CA."
+msgstr "如果设置，只有这些客户端名称可以注册。留空表示允许同一 CA 签发的所有客户端。"
 
 msgid "If the relay is reached by IP address, add --ip 203.0.113.10 when issuing its certificate, or set Relay TLS name on the client to a name present in the certificate."
 msgstr "如果通过 IP 地址访问中继，请在签发中继证书时添加 --ip 203.0.113.10，或在客户端将“中继 TLS 名称”设置为证书中存在的名称。"
@@ -231,8 +231,8 @@ msgstr "每个条目一个转发，格式为 listen=target/service。target 是�
 msgid "One router runs either a relay or a client. Configure the role here, then fill in the matching settings page."
 msgstr "一台路由器运行中继或客户端中的一种角色。请在此配置角色，然后填写对应的设置页。"
 
-msgid "One service per entry in name=host:port form. Only these services can be reached through the relay, and the service name is only visible inside the end-to-end TLS session."
-msgstr "每个条目一个服务，格式为 name=host:port。只有这些服务可以经由中继访问，服务名称仅在端到端 TLS 会话内可见。"
+msgid "One service per entry in name=host:port form. Only these services can be reached through the relay. Payloads are end-to-end encrypted, but service names, target clients and traffic sizes are visible to the relay."
+msgstr "每个条目一个服务，格式为 name=host:port。只有这些服务可以经由中继访问。业务数据经端到端加密，但服务名、目标客户端和流量大小对中继可见。"
 
 msgid "Online clients"
 msgstr "在线客户端"

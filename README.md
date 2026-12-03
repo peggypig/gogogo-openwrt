@@ -61,7 +61,9 @@ apk add --allow-untrusted /tmp/luci-i18n-gogogo-zh-cn-*.apk
 
 如果自建 APK feed，可将产物和 `packages.adb` 放到 HTTP 服务目录，再在路由器上配置仓库地址。签名相关配置沿用 OpenWrt 的 APK 签名机制。
 
-仓库提供的 `scripts/build-apk.sh` 会自动下载 SDK、编译并把三个 APK 和 `packages.adb` 一起整理到平铺的 `dist/<target>/` 目录，可直接作为本地 APK feed 使用。SDK 会解压到 `$RUNNER_TEMP`（或 `$TMPDIR`）而不是仓库目录，避免 OpenWrt feed 扫描器递归进入 SDK 自带的 `feeds/`。
+`build-apk.sh` 会在产物目录生成 `sha256sums`。安装前可在该目录执行 `sha256sum -c sha256sums` 校验 APK。本仓库发布的包未使用 OpenWrt release key 签名，因此仍需要 `--allow-untrusted`；请只从本仓库的 Releases 下载，并核对校验和。
+
+仓库提供的 `scripts/build-apk.sh` 会自动下载 SDK、编译并把三个 APK 和 `packages.adb` 一起整理到平铺的 `dist/<target>/` 目录，可直接作为本地 APK feed 使用。SDK 会解压到 `$RUNNER_TEMP`（或 `$TMPDIR`）而不是仓库目录，避免 OpenWrt feed 扫描器递归进入 SDK 自带的 `feeds/`。下载后会按 `scripts/sdk-sha256sums` 中固定的 SHA-256 校验 SDK；构建其他 target 时可用环境变量 `GOGOGO_SDK_SHA256=<hash>` 显式提供校验和。脚本拒绝把 `/`、`$HOME`、当前目录或包含 checkout 的父目录作为输出目录，并且只删除输出目录中旧的 gogogo APK。
 
 ### 使用本地源码构建
 
@@ -98,8 +100,8 @@ make package/feeds/gogogo/gogogo/compile V=s \
 每个目标生成一个 `gogogo-openwrt-25.12.6-<target>-<tag>.tar.gz`，其中包含三个 APK、`packages.adb` 和安装说明；同时发布 `checksums.txt`。例如：
 
 ```bash
-git tag v0.1.0-r1
-git push origin v0.1.0-r1
+git tag v0.1.1
+git push origin v0.1.1
 ```
 
 需要其他路由器架构时，在 `release.yml` 的 `matrix.include` 中增加对应 target 和 SDK 文件名即可。本地也可以复用同一个脚本：
@@ -154,6 +156,12 @@ LuCI 概览页在 relay 角色下显示在线客户端、远端地址、证书�
 ## 日志
 
 procd 把进程 stdout/stderr 写入 syslog，标签为 `gogogo[pid]`。LuCI 的 Logs 页面按 `gogogo` 过滤显示。默认日志级别为 `info`；不需要日志时可在对应页面设为 `off`。
+
+## 安全提示
+
+- relay 只转发端到端加密的业务数据，但服务名、目标客户端、连接时间和流量大小对 relay 可见。不要在服务名中放入敏感信息。
+- 客户端页的 **Allowed clients**（`--allow-client`）和 relay 页的 **Allowed clients**（`--allowed-client`）留空时表示允许同一 CA 签发的所有客户端，而不是拒绝所有。多设备或设备可信度不一致时，请显式配置 allowlist。
+- 发布的 APK 未使用 OpenWrt release key 签名，安装时依赖 `--allow-untrusted`。安装前请校验发布包中的 `sha256sums`，并只使用本仓库 Releases 的产物。
 
 ## 许可
 

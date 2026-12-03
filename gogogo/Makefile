@@ -5,7 +5,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=gogogo
-PKG_VERSION:=0.1.0
+PKG_VERSION:=0.1.1
 PKG_RELEASE:=1
 
 # Override these for a development build, for example:
@@ -14,7 +14,7 @@ PKG_RELEASE:=1
 # GOGOGO_SOURCE_VERSION is a full commit for reproducible release builds.
 # Override it on the make command line to build another revision.
 GOGOGO_SOURCE_URL?=https://github.com/peggypig/gogogo.git
-GOGOGO_SOURCE_VERSION?=b224fb724263e9fa0d6f07cf3fa9cf43469805a8
+GOGOGO_SOURCE_VERSION?=3a6bb95bd901888a06477038d23ee883b364e68e
 
 PKG_SOURCE_PROTO:=git
 PKG_SOURCE_URL:=$(GOGOGO_SOURCE_URL)
