@@ -1,0 +1,26 @@
+{
+	"luci-app-gogogo": {
+		"description": "Grant access to LuCI app gogogo",
+		"read": {
+			"file": {
+				"/var/run/gogogo/status.json": [ "read" ],
+				"/tmp/run/gogogo/status.json": [ "read" ]
+			},
+			"ubus": {
+				"file": [ "read" ],
+				"log": [ "read" ],
+				"service": [ "list" ]
+			},
+			"uci": [ "gogogo" ]
+		},
+		"write": {
+			"file": {
+				"/etc/init.d/gogogo restart": [ "exec" ]
+			},
+			"ubus": {
+				"file": [ "exec" ]
+			},
+			"uci": [ "gogogo" ]
+		}
+	}
+}

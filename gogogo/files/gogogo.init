@@ -1,0 +1,211 @@
+#!/bin/sh /etc/rc.common
+
+START=95
+STOP=10
+USE_PROCD=1
+
+PROG=/usr/bin/gogogo
+STATUS_FILE=/var/run/gogogo/status.json
+
+log() {
+	logger -t gogogo "$*"
+}
+
+append_arg() {
+	if [ -n "$2" ]; then
+		procd_append_param command "$1" "$2"
+	fi
+}
+
+append_allowed_client() {
+	procd_append_param command --allowed-client "$1"
+}
+
+append_expose() {
+	procd_append_param command --expose "$1"
+}
+
+append_expose_mode() {
+	procd_append_param command --expose-mode "$1"
+}
+
+append_expose_ca() {
+	procd_append_param command --expose-ca "$1"
+}
+
+append_forward() {
+	procd_append_param command --forward "$1"
+}
+
+append_allow_client() {
+	procd_append_param command --allow-client "$1"
+}
+
+append_revoked_serial() {
+	procd_append_param command --revoked-serial "$1"
+}
+
+remove_status_file() {
+	rm -f "$STATUS_FILE"
+}
+
+prepare_status_file() {
+	local status_dir="${STATUS_FILE%/*}"
+
+	[ -n "$status_dir" ] || status_dir=/
+	if ! ( umask 077; mkdir -p "$status_dir" ); then
+		log "cannot create status directory: $status_dir"
+		return 1
+	fi
+	if ! chmod 700 "$status_dir"; then
+		log "cannot set permissions on status directory: $status_dir"
+		return 1
+	fi
+	return 0
+}
+
+start_relay() {
+	local listen cert key client_ca direct udp_listen max_clients max_streams
+	local handshake_timeout log_level log_format f
+
+	config_get listen relay listen ':7000'
+	config_get cert relay cert ''
+	config_get key relay key ''
+	config_get client_ca relay client_ca ''
+	config_get direct relay direct 'auto'
+	config_get udp_listen relay udp_listen ''
+	config_get max_clients relay max_clients '100'
+	config_get max_streams relay max_streams '256'
+	config_get handshake_timeout relay handshake_timeout '10s'
+	config_get log_level relay log_level 'info'
+	config_get log_format relay log_format 'text'
+
+	if [ -z "$cert" ] || [ -z "$key" ] || [ -z "$client_ca" ]; then
+		log "relay role requires relay.cert, relay.key and relay.client_ca"
+		return 1
+	fi
+	for f in "$cert" "$key" "$client_ca"; do
+		if [ ! -r "$f" ]; then
+			log "relay certificate file is not readable: $f"
+			return 1
+		fi
+	done
+
+	procd_open_instance relay
+	procd_set_param command "$PROG" server
+	append_arg --listen "$listen"
+	append_arg --cert "$cert"
+	append_arg --key "$key"
+	append_arg --client-ca "$client_ca"
+	append_arg --direct "$direct"
+	append_arg --udp-listen "$udp_listen"
+	append_arg --max-clients "$max_clients"
+	append_arg --max-streams "$max_streams"
+	append_arg --handshake-timeout "$handshake_timeout"
+	if prepare_status_file; then
+		append_arg --status-file "$STATUS_FILE"
+	else
+		log "continuing without the LuCI status file"
+	fi
+	append_arg --log-level "$log_level"
+	append_arg --log-format "$log_format"
+	config_list_foreach relay allowed_client append_allowed_client
+	config_list_foreach relay revoked_serial append_revoked_serial
+	procd_set_param respawn 3600 5 5
+	procd_set_param stdout 1
+	procd_set_param stderr 1
+	procd_set_param file "$cert" "$key" "$client_ca"
+	procd_close_instance
+}
+
+start_client() {
+	local server name cert key ca server_name direct direct_listen max_streams
+	local connect_timeout log_level log_format f
+
+	config_get server client server ''
+	config_get name client name ''
+	config_get cert client cert ''
+	config_get key client key ''
+	config_get ca client ca ''
+	config_get server_name client server_name ''
+	config_get direct client direct 'auto'
+	config_get direct_listen client direct_listen ':0'
+	config_get max_streams client max_streams '256'
+	config_get connect_timeout client connect_timeout '10s'
+	config_get log_level client log_level 'info'
+	config_get log_format client log_format 'text'
+
+	if [ -z "$server" ] || [ -z "$name" ] || [ -z "$cert" ] || [ -z "$key" ] || [ -z "$ca" ]; then
+		log "client role requires client.server, client.name, client.cert, client.key and client.ca"
+		return 1
+	fi
+	for f in "$cert" "$key" "$ca"; do
+		if [ ! -r "$f" ]; then
+			log "client certificate file is not readable: $f"
+			return 1
+		fi
+	done
+
+	# A client never writes a relay status file; drop any snapshot left by a
+	# previous relay role so LuCI does not display stale client-facing data.
+	remove_status_file
+
+	procd_open_instance client
+	procd_set_param command "$PROG" client
+	append_arg --server "$server"
+	append_arg --name "$name"
+	append_arg --cert "$cert"
+	append_arg --key "$key"
+	append_arg --ca "$ca"
+	append_arg --server-name "$server_name"
+	append_arg --direct "$direct"
+	append_arg --direct-listen "$direct_listen"
+	append_arg --max-streams "$max_streams"
+	append_arg --connect-timeout "$connect_timeout"
+	append_arg --log-level "$log_level"
+	append_arg --log-format "$log_format"
+	config_list_foreach client expose append_expose
+	config_list_foreach client expose_mode append_expose_mode
+	config_list_foreach client expose_ca append_expose_ca
+	config_list_foreach client forward append_forward
+	config_list_foreach client allow_client append_allow_client
+	config_list_foreach client revoked_serial append_revoked_serial
+	procd_set_param respawn 3600 5 5
+	procd_set_param stdout 1
+	procd_set_param stderr 1
+	procd_set_param file "$cert" "$key" "$ca"
+	procd_close_instance
+}
+
+start_service() {
+	local enabled role
+
+	config_load gogogo
+	config_get_bool enabled main enabled 0
+	if [ "$enabled" != 1 ]; then
+		remove_status_file
+		return 0
+	fi
+
+	config_get role main role 'client'
+	case "$role" in
+		relay)
+			start_relay
+			;;
+		client)
+			start_client
+			;;
+		*)
+			log "invalid gogogo role: $role"
+			return 1
+			;;
+	esac
+}
+
+service_stopped() {
+	remove_status_file
+}
+
+service_triggers() {
+	procd_add_reload_trigger gogogo
+}

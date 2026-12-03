@@ -1,0 +1,406 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-gogogo\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 00:00+0000\n"
+"PO-Revision-Date: 2026-12-03 00:00+0000\n"
+"Last-Translator: gogogo maintainers\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Accept authenticated client connections, expose their declared services, and publish a read-only status snapshot to the LuCI overview page. Set the role to Relay on the General Settings page."
+msgstr "接受经过认证的客户端连接，暴露它们声明的服务，并将只读状态快照发布到 LuCI 概览页。请在常规设置页将角色设置为中继。"
+
+msgid "Access control"
+msgstr "访问控制"
+
+msgid "All certificates come from one offline CA. Keep the CA private key off the router. The relay verifies clients with the CA certificate; clients verify the relay and each other with the same CA."
+msgstr "所有证书都来自同一个离线 CA。请勿将 CA 私钥放在路由器上。中继使用 CA 证书验证客户端；客户端使用同一 CA 验证中继及其他客户端。"
+
+msgid "Allow inbound TCP on the relay listen port (default 7000) from client networks."
+msgstr "允许来自客户端网络的流量入站访问中继监听端口（默认 7000）的 TCP。"
+
+msgid "Allow outbound TCP to the relay address and port."
+msgstr "允许出站访问中继地址和端口的 TCP。"
+
+msgid "Allow outbound UDP when direct connections are automatic."
+msgstr "启用自动直连时，允许出站 UDP。"
+
+msgid "Allowed clients"
+msgstr "允许的客户端"
+
+msgid "Automatic"
+msgstr "自动"
+
+msgid "Automatic enables QUIC direct-path signaling and a UDP address observer. Off keeps all traffic on the relay."
+msgstr "自动模式启用 QUIC 直连路径信令和 UDP 地址观测器。关闭后所有流量都经过中继。"
+
+msgid "Automatic tries a QUIC direct path between clients and silently falls back to the relay. Off always uses the relay."
+msgstr "自动模式会尝试在客户端之间建立 QUIC 直连路径，失败时静默回退到中继。关闭后始终使用中继。"
+
+msgid "CA certificate"
+msgstr "CA 证书"
+
+msgid "Certificates"
+msgstr "证书"
+
+msgid "Certificates with these serial numbers are rejected. Decimal or 0x-prefixed hex."
+msgstr "这些序列号的证书将被拒绝。可使用十进制或 0x 前缀的十六进制。"
+
+msgid "Changes saved on the settings pages are applied automatically. Use the restart button if the service did not pick them up."
+msgstr "在设置页保存的更改会自动生效。如果服务未应用更改，请使用重启按钮。"
+
+msgid "Client"
+msgstr "客户端"
+
+msgid "Client CA certificate"
+msgstr "客户端 CA 证书"
+
+msgid "Client Settings"
+msgstr "客户端设置"
+
+msgid "Client certificate"
+msgstr "客户端证书"
+
+msgid "Client firewall"
+msgstr "客户端防火墙"
+
+msgid "Client name"
+msgstr "客户端名称"
+
+msgid "Client private key"
+msgstr "客户端私钥"
+
+msgid "Client settings"
+msgstr "客户端设置"
+
+msgid "Client status"
+msgstr "客户端状态"
+
+msgid "Clients use outbound TCP to the relay port. Direct connections additionally use outbound UDP to the relay and to peer-observed addresses."
+msgstr "客户端通过出站 TCP 连接中继端口。直连还会使用出站 UDP 连接中继和对端观测到的地址。"
+
+msgid "Configured exposed services"
+msgstr "已配置的暴露服务"
+
+msgid "Configured local forwards"
+msgstr "已配置的本地转发"
+
+msgid "Connect outbound to a relay, expose selected local services, and forward remote services to local ports. Set the role to Client on the General Settings page."
+msgstr "通过出站连接接入中继，暴露选定的本地服务，并将远程服务转发到本地端口。请在常规设置页将角色设置为客户端。"
+
+msgid "Connect timeout"
+msgstr "连接超时"
+
+msgid "Connected at"
+msgstr "连接时间"
+
+msgid "Connection"
+msgstr "连接"
+
+msgid "Debug"
+msgstr "调试"
+
+msgid "Direct connections"
+msgstr "直连"
+
+msgid "Direct listen address"
+msgstr "直连监听地址"
+
+msgid "Direct mode"
+msgstr "直连模式"
+
+msgid "Enable"
+msgstr "启用"
+
+msgid "Error"
+msgstr "错误"
+
+msgid "Expose modes"
+msgstr "暴露模式"
+
+msgid "Exposed services"
+msgstr "暴露服务"
+
+msgid "Firewall and Certificates"
+msgstr "防火墙与证书"
+
+msgid "For an entry such as openwrt=a.com:80, the exposing client rewrites the HTTP Host header to a.com and connects to the address in the entry. The router that exposes the service must resolve that name to the intended server through its normal DNS configuration; this package does not edit DNS or /etc/hosts."
+msgstr "对于 openwrt=a.com:80 这样的条目，暴露方客户端会将 HTTP Host 头重写为 a.com，并连接条目中的地址。暴露服务的路由器必须通过其常规 DNS 配置将该名称解析到目标服务器；本软件包不会修改 DNS 或 /etc/hosts。"
+
+msgid "General Settings"
+msgstr "常规设置"
+
+msgid "Go duration such as 10s."
+msgstr "Go 时长，例如 10s。"
+
+msgid "HTTP upstreams and DNS"
+msgstr "HTTP 上游与 DNS"
+
+msgid "Handshake timeout"
+msgstr "握手超时"
+
+msgid "If UDP is blocked or NAT traversal fails, direct connections silently fall back to the relay. No rule changes are required for that fallback."
+msgstr "如果 UDP 被阻止或 NAT 穿透失败，直连会静默回退到中继。该回退不需要修改任何规则。"
+
+msgid "If set, only these client names may access services exposed by this client."
+msgstr "如果设置，只有这些客户端名称可以访问此客户端暴露的服务。"
+
+msgid "If set, only these client names may register."
+msgstr "如果设置，只有这些客户端名称可以注册。"
+
+msgid "If the relay is reached by IP address, add --ip 203.0.113.10 when issuing its certificate, or set Relay TLS name on the client to a name present in the certificate."
+msgstr "如果通过 IP 地址访问中继，请在签发中继证书时添加 --ip 203.0.113.10，或在客户端将“中继 TLS 名称”设置为证书中存在的名称。"
+
+msgid "Info"
+msgstr "信息"
+
+msgid "Install the relay certificate and key as /etc/gogogo/relay/tls.crt and /etc/gogogo/relay/tls.key, and the CA certificate as /etc/gogogo/relay/ca.crt. Install each client certificate, key and the same CA certificate under /etc/gogogo/client/. Private keys must be readable by root only (mode 0600); gogogo refuses looser permissions."
+msgstr "将中继证书和私钥安装为 /etc/gogogo/relay/tls.crt 和 /etc/gogogo/relay/tls.key，将 CA 证书安装为 /etc/gogogo/relay/ca.crt。将每个客户端证书、私钥和同一 CA 证书安装到 /etc/gogogo/client/ 下。私钥必须仅 root 可读（权限 0600）；gogogo 会拒绝更宽松的权限。"
+
+msgid "Instances"
+msgstr "实例"
+
+msgid "JSON"
+msgstr "JSON"
+
+msgid "Limits"
+msgstr "限制"
+
+msgid "Listen address"
+msgstr "监听地址"
+
+msgid "Local forwards"
+msgstr "本地转发"
+
+msgid "Log format"
+msgstr "日志格式"
+
+msgid "Log level"
+msgstr "日志级别"
+
+msgid "Logging"
+msgstr "日志"
+
+msgid "Logs"
+msgstr "日志"
+
+msgid "Maximum clients"
+msgstr "最大客户端数"
+
+msgid "Maximum streams"
+msgstr "最大流数"
+
+msgid "Maximum streams per client"
+msgstr "每客户端最大流数"
+
+msgid "Must be readable by root and have mode 0600."
+msgstr "必须仅 root 可读，且权限为 0600。"
+
+msgid "Must exactly match the CN of this client certificate."
+msgstr "必须与此客户端证书的 CN 完全一致。"
+
+msgid "Network"
+msgstr "网络"
+
+msgid "No clients are currently registered."
+msgstr "当前没有已注册的客户端。"
+
+msgid "No inbound port needs to be opened for the relay path. Local forward listeners default to 127.0.0.1."
+msgstr "中继路径不需要开放任何入站端口。本地转发监听地址默认为 127.0.0.1。"
+
+msgid "No local forwards are configured."
+msgstr "未配置本地转发。"
+
+msgid "No services are exposed."
+msgstr "未暴露任何服务。"
+
+msgid "No status snapshot is available. The relay may still be starting, or it may have failed to start."
+msgstr "没有可用的状态快照。中继可能仍在启动，或启动失败。"
+
+msgid "Off"
+msgstr "关闭"
+
+msgid "One forward per entry in listen=target/service form. The target is the client that exposes the service."
+msgstr "每个条目一个转发，格式为 listen=target/service。target 是暴露该服务的客户端。"
+
+msgid "One router runs either a relay or a client. Configure the role here, then fill in the matching settings page."
+msgstr "一台路由器运行中继或客户端中的一种角色。请在此配置角色，然后填写对应的设置页。"
+
+msgid "One service per entry in name=host:port form. Only these services can be reached through the relay, and the service name is only visible inside the end-to-end TLS session."
+msgstr "每个条目一个服务，格式为 name=host:port。只有这些服务可以经由中继访问，服务名称仅在端到端 TLS 会话内可见。"
+
+msgid "Online clients"
+msgstr "在线客户端"
+
+msgid "Optional extra CA certificates used to verify HTTPS upstreams."
+msgstr "可选的额外 CA 证书，用于验证 HTTPS 上游。"
+
+msgid "Optional per-service override in name=auto|http|https|tcp form. The default auto mode guesses HTTP or HTTPS from the port."
+msgstr "可选的按服务覆盖，格式为 name=auto|http|https|tcp。默认的自动模式根据端口猜测 HTTP 或 HTTPS。"
+
+msgid "Optional. Defaults to the same host and port as the TCP listen address. Only used when direct connections are automatic."
+msgstr "可选。默认与 TCP 监听地址的主机和端口相同。仅在自动直连时使用。"
+
+msgid "Optional. Overrides the name used to verify the relay certificate. Defaults to the host part of the relay address."
+msgstr "可选。覆盖用于验证中继证书的名称。默认为中继地址的主机部分。"
+
+msgid "Overview"
+msgstr "概览"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Relay"
+msgstr "中继"
+
+msgid "Relay Settings"
+msgstr "中继设置"
+
+msgid "Relay TLS name"
+msgstr "中继 TLS 名称"
+
+msgid "Relay address"
+msgstr "中继地址"
+
+msgid "Relay certificate"
+msgstr "中继证书"
+
+msgid "Relay firewall"
+msgstr "中继防火墙"
+
+msgid "Relay host and port, for example relay.example.com:7000."
+msgstr "中继主机和端口，例如 relay.example.com:7000。"
+
+msgid "Relay private key"
+msgstr "中继私钥"
+
+msgid "Relay settings"
+msgstr "中继设置"
+
+msgid "Relay status"
+msgstr "中继状态"
+
+msgid "Remote address"
+msgstr "远程地址"
+
+msgid "Restart service"
+msgstr "重启服务"
+
+msgid "Revoked serials"
+msgstr "已吊销序列号"
+
+msgid "Role"
+msgstr "角色"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Service"
+msgstr "服务"
+
+msgid "Snapshot written"
+msgstr "快照写入时间"
+
+msgid "Start gogogo at boot and keep it running under procd."
+msgstr "开机时启动 gogogo，并由 procd 保持运行。"
+
+msgid "Started at"
+msgstr "启动时间"
+
+msgid "State"
+msgstr "状态"
+
+msgid "Status file"
+msgstr "状态文件"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Streams"
+msgstr "流数"
+
+msgid "Switching roles restarts the service and uses only the matching settings section."
+msgstr "切换角色会重启服务，并且只使用对应角色的设置段。"
+
+msgid "TCP address for client connections, for example :7000 or 0.0.0.0:7000."
+msgstr "客户端连接使用的 TCP 地址，例如 :7000 或 0.0.0.0:7000。"
+
+msgid "Text"
+msgstr "文本"
+
+msgid "The client does not write a status file. Connection state and relay-side stream counts are only visible on the relay."
+msgstr "客户端不写入状态文件。连接状态和中继侧的流数只能在中继上查看。"
+
+msgid "The gogogo service was restarted."
+msgstr "gogogo 服务已重启。"
+
+msgid "The relay writes /var/run/gogogo/status.json for LuCI. It is root-owned, mode 0600, written atomically, and is not a network service. /var/run is on tmpfs, so updates do not wear flash. The file is removed when the service stops normally; after a crash, LuCI compares its PID with the running process and marks mismatched snapshots as stale."
+msgstr "中继为 LuCI 写入 /var/run/gogogo/status.json。该文件属主为 root，权限为 0600，采用原子写入，并且不是网络服务。/var/run 位于 tmpfs，因此更新不会磨损闪存。服务正常停止时会删除该文件；崩溃后，LuCI 会将文件中的 PID 与运行进程比较，并将不匹配的快照标记为过期。"
+
+msgid "The service is not running. The snapshot below may be left over from a previous run."
+msgstr "服务未运行。下面的快照可能是上次运行遗留的。"
+
+msgid "The snapshot time is the last time the relay wrote the file; it is not a heartbeat."
+msgstr "快照时间是中继最后一次写入文件的时间，并非心跳。"
+
+msgid "This package does not create, modify or remove firewall rules. The hints below describe what must be reachable; apply them with your own firewall tooling."
+msgstr "本软件包不会创建、修改或删除防火墙规则。以下提示说明需要放通的流量；请使用您自己的防火墙工具进行配置。"
+
+msgid "This snapshot was written by PID %s, but the running relay is PID %s. It is stale."
+msgstr "此快照由 PID %s 写入，但当前运行的中继 PID 为 %s。该快照已过期。"
+
+msgid "UDP listen address for direct connections. The default :0 picks a random port."
+msgstr "直连使用的 UDP 监听地址。默认值 :0 会随机选择端口。"
+
+msgid "UDP observer address"
+msgstr "UDP 观测器地址"
+
+msgid "Unable to parse the status snapshot: %s"
+msgstr "无法解析状态快照：%s"
+
+msgid "Unable to restart the service: %s"
+msgstr "无法重启服务：%s"
+
+msgid "Unknown error"
+msgstr "未知错误"
+
+msgid "Unsupported status snapshot schema: %s"
+msgstr "不支持的状态快照架构：%s"
+
+msgid "Upstream CA files"
+msgstr "上游 CA 文件"
+
+msgid "Use the Logs page to check reconnect and authentication errors."
+msgstr "请使用“日志”页检查重连和认证错误。"
+
+msgid "Used to verify client certificates."
+msgstr "用于验证客户端证书。"
+
+msgid "Used to verify the relay and peer certificates."
+msgstr "用于验证中继和对端证书。"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "When direct connections are automatic, also allow inbound UDP on the relay listen port (default 7000) for the address observer."
+msgstr "启用自动直连时，还需允许入站 UDP 访问中继监听端口（默认 7000），以供地址观测器使用。"
+
+msgid "gogogo"
+msgstr "gogogo"
+
+msgid "gogogo Client"
+msgstr "gogogo 客户端"
+
+msgid "gogogo Log"
+msgstr "gogogo 日志"
+
+msgid "gogogo Overview"
+msgstr "gogogo 概览"
+
+msgid "gogogo Relay"
+msgstr "gogogo 中继"

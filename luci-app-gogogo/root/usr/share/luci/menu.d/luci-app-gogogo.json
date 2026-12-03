@@ -1,0 +1,78 @@
+{
+	"admin/services/gogogo": {
+		"order": 60,
+		"title": "gogogo",
+		"action": {
+			"type": "firstchild"
+		},
+		"depends": {
+			"acl": [ "luci-app-gogogo" ]
+		}
+	},
+	"admin/services/gogogo/overview": {
+		"order": 10,
+		"title": "Overview",
+		"action": {
+			"type": "view",
+			"path": "gogogo/overview"
+		},
+		"depends": {
+			"acl": [ "luci-app-gogogo" ]
+		}
+	},
+	"admin/services/gogogo/general": {
+		"order": 20,
+		"title": "General Settings",
+		"action": {
+			"type": "view",
+			"path": "gogogo/general"
+		},
+		"depends": {
+			"acl": [ "luci-app-gogogo" ]
+		}
+	},
+	"admin/services/gogogo/client": {
+		"order": 30,
+		"title": "Client Settings",
+		"action": {
+			"type": "view",
+			"path": "gogogo/client"
+		},
+		"depends": {
+			"acl": [ "luci-app-gogogo" ]
+		}
+	},
+	"admin/services/gogogo/relay": {
+		"order": 40,
+		"title": "Relay Settings",
+		"action": {
+			"type": "view",
+			"path": "gogogo/relay"
+		},
+		"depends": {
+			"acl": [ "luci-app-gogogo" ]
+		}
+	},
+	"admin/services/gogogo/logs": {
+		"order": 50,
+		"title": "Logs",
+		"action": {
+			"type": "view",
+			"path": "gogogo/logs"
+		},
+		"depends": {
+			"acl": [ "luci-app-gogogo" ]
+		}
+	},
+	"admin/services/gogogo/hints": {
+		"order": 60,
+		"title": "Firewall and Certificates",
+		"action": {
+			"type": "view",
+			"path": "gogogo/hints"
+		},
+		"depends": {
+			"acl": [ "luci-app-gogogo" ]
+		}
+	}
+}
